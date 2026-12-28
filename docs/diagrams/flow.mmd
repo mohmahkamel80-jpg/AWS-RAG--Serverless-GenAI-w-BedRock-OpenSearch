@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor User as Users / Client Apps
+    participant APIGW as Amazon API Gateway
+    participant Lambda as AWS Lambda Orchestrator
+    participant KB as Bedrock Knowledge Base
+    participant Titan as Titan Text Embeddings v2
+    participant AOSS as OpenSearch Serverless
+    participant Claude as Claude 3.5 Sonnet
+    participant DDB as Amazon DynamoDB
+
+    User->>APIGW: Natural language query
+    APIGW->>Lambda: Invoke orchestrator
+    Lambda->>KB: Forward query
+    KB->>Titan: Convert query to vector embedding
+    Titan-->>KB: Query vector
+    KB->>AOSS: k-NN vector similarity search
+    AOSS-->>KB: Top-K chunks & metadata
+    KB->>Claude: Augmented prompt + context
+    Claude-->>KB: Context-grounded response
+    KB-->>Lambda: Generated answer & citations
+    Lambda->>DDB: Save chat turn & session state
+    Lambda-->>APIGW: Return response
+    APIGW-->>User: Deliver final answer
